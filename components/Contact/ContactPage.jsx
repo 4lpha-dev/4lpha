@@ -7,7 +7,7 @@ export default function ContactPage() {
   return (
     <section
       id="contact"
-      className="relative services-page w-full overflow-hidden px-5 py-20 text-white sm:px-8 lg:px-12 lg:py-28"
+      className="relative services-page w-full h-full overflow-hidden px-5 py-20 text-white sm:px-8 lg:px-12 lg:py-28"
     >
       {/* Background decoration. */}
       <div className="pointer-events-none absolute left-0 top-1/3 h-72 w-72 rounded-full bg-[#00A6BD]/[0.06] blur-[120px]" />
