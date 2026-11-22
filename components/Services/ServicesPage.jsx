@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useLanguage } from "@/context/LanguageContext";
 import ServiceCard from "./ServiceCard";
+import "./Services.css";
 
 export default function ServicesPage() {
   const containerRef = useRef(null);

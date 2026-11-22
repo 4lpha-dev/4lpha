@@ -1,0 +1,85 @@
+/* =================================
+   4LPHA - Services Page
+================================= */
+
+/* =================================
+   Services Card
+================================= */
+
+.service-card {
+  --grid-color: rgba(0, 166, 189, 0.1);
+
+  background-color: #0d1830;
+
+  background-image:
+    linear-gradient(
+      0deg,
+      transparent 24%,
+      var(--grid-color) 25%,
+      var(--grid-color) 26%,
+      transparent 27%,
+      transparent 74%,
+      var(--grid-color) 75%,
+      var(--grid-color) 76%,
+      transparent 77%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 24%,
+      var(--grid-color) 25%,
+      var(--grid-color) 26%,
+      transparent 27%,
+      transparent 74%,
+      var(--grid-color) 75%,
+      var(--grid-color) 76%,
+      transparent 77%
+    );
+
+  background-size: 55px 55px;
+
+  transition:
+    box-shadow 350ms ease,
+    border-color 350ms ease;
+}
+
+/* Card Hover Effect */
+
+.service-card:hover {
+  border-color: rgba(0, 166, 189, 0.45);
+
+  box-shadow:
+    0 0 20px rgba(0, 166, 189, 0.08),
+    0 0 45px rgba(0, 166, 189, 0.12),
+    0 15px 45px rgba(0, 0, 0, 0.25);
+}
+
+/* =================================
+   Services Page Background
+================================= */
+
+.services-page {
+  width: 100%;
+  min-height: 100%;
+
+  background: #000000;
+
+  --gap: 5em;
+  --line: 1px;
+  --color: rgba(255, 255, 255, 0.2);
+
+  background-image:
+    linear-gradient(
+      -90deg,
+      transparent calc(var(--gap) - var(--line)),
+      var(--color) calc(var(--gap) - var(--line) + 1px),
+      var(--color) var(--gap)
+    ),
+    linear-gradient(
+      0deg,
+      transparent calc(var(--gap) - var(--line)),
+      var(--color) calc(var(--gap) - var(--line) + 1px),
+      var(--color) var(--gap)
+    );
+
+  background-size: var(--gap) var(--gap);
+}

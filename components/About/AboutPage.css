@@ -1,0 +1,594 @@
+/* ==================================================
+   4LPHA - ABOUT PAGE
+   Story / Timeline / Team
+================================================== */
+
+.about-page {
+  --about-cyan: #00e5ff;
+  --about-cyan-soft: rgba(0, 229, 255, 0.12);
+  --about-navy: #0d1830;
+  --about-card: rgba(13, 24, 48, 0.88);
+  --about-border: rgba(0, 229, 255, 0.2);
+  --about-text: #f4f7ff;
+  --about-muted: rgba(225, 235, 250, 0.75);
+
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+  padding: 90px 32px 100px;
+  color: var(--about-text);
+}
+
+/* --------------------------------------------------
+   Shared Section Styles
+-------------------------------------------------- */
+
+.about-section {
+  position: relative;
+  width: 100%;
+}
+
+.about-eyebrow {
+  display: inline-block;
+  margin-bottom: 18px;
+
+  color: var(--about-cyan);
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  line-height: 1.5;
+}
+
+.about-heading {
+  margin: 0;
+
+  color: #fff;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+
+.about-heading span {
+  color: var(--about-cyan);
+}
+
+.about-section-description {
+  margin: 12px 0 0;
+
+  color: var(--about-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* --------------------------------------------------
+   Section 01 - Story Layout
+-------------------------------------------------- */
+
+.about-story-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 24px;
+}
+
+.about-story,
+.about-timeline {
+  min-width: 0;
+}
+
+.about-story .about-section-heading {
+  margin-bottom: 18px;
+}
+
+/* --------------------------------------------------
+   Story Card
+-------------------------------------------------- */
+
+.about-story-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+
+  min-height: 220px;
+  padding: 28px 24px;
+
+  border: 1px solid var(--about-border);
+  border-radius: 20px;
+
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(0, 229, 255, 0.06),
+      transparent 40%
+    ),
+    var(--about-card);
+
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.12);
+
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.about-story-card p {
+  position: relative;
+  z-index: 1;
+
+  max-width: 500px;
+  margin: 0;
+
+  color: var(--about-muted);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+/* Subtle cyan ambient decoration */
+.about-story-decoration {
+  position: absolute;
+  top: -70px;
+  inset-inline-end: -70px;
+
+  width: 180px;
+  height: 180px;
+
+  border-radius: 50%;
+  background: var(--about-cyan);
+  filter: blur(100px);
+  opacity: 0.1;
+
+  pointer-events: none;
+}
+
+/* Decorative corner */
+.about-story-corner {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+
+  width: 65px;
+  height: 65px;
+
+  border-bottom: 1px solid rgba(0, 229, 255, 0.4);
+  border-inline-end: 1px solid rgba(0, 229, 255, 0.4);
+  border-bottom-right-radius: 20px;
+
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------
+   Section 01 - Timeline
+-------------------------------------------------- */
+
+.about-timeline {
+  display: flex;
+  align-items: center;
+  min-height: 100%;
+  padding: 30px 12px;
+}
+
+.about-timeline-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  width: 100%;
+  min-height: 260px;
+
+  gap: 22px;
+}
+
+/* Vertical line connecting the timeline dots */
+.about-timeline-line {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+
+  inset-inline-start: 5px;
+  width: 1px;
+
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(0, 229, 255, 0.65) 12%,
+    rgba(0, 229, 255, 0.35) 85%,
+    transparent
+  );
+}
+
+.about-timeline-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 25px;
+
+  min-width: 0;
+}
+
+/* Glowing timeline indicator */
+.about-timeline-dot {
+  position: relative;
+  z-index: 1;
+
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin-top: 2px;
+
+  border-radius: 50%;
+  background: var(--about-cyan);
+
+  box-shadow:
+    0 0 8px rgba(0, 229, 255, 0.8),
+    0 0 20px rgba(0, 229, 255, 0.35);
+}
+
+.about-timeline-content {
+  min-width: 0;
+}
+
+.about-timeline-label {
+  display: block;
+  margin-bottom: 5px;
+
+  color: var(--about-cyan);
+  font-family: monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  line-height: 1.5;
+}
+
+.about-timeline-content p {
+  margin: 0;
+
+  color: var(--about-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* --------------------------------------------------
+   Section 02 - Team
+-------------------------------------------------- */
+
+.about-team-section {
+  margin-top: 100px;
+}
+
+.about-team-section .about-section-heading {
+  margin-bottom: 28px;
+}
+
+.about-team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.about-team-item {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Keep all founder cards visually consistent */
+.about-team-item .profile-card {
+  width: 100%;
+  max-width: 340px;
+}
+
+/* --------------------------------------------------
+   RTL Adjustments
+-------------------------------------------------- */
+
+.about-page[dir="rtl"] .about-eyebrow,
+.about-page[dir="rtl"] .about-timeline-content,
+.about-page[dir="rtl"] .about-story-card,
+.about-page[dir="rtl"] .about-section-heading {
+  text-align: right;
+}
+
+.about-page[dir="rtl"] .about-timeline-line {
+  inset-inline-start: auto;
+  inset-inline-end: 5px;
+}
+
+.about-page[dir="rtl"] .about-timeline-item {
+  flex-direction: row;
+}
+
+.about-page[dir="rtl"] .about-timeline-label {
+  letter-spacing: 0;
+  font-family: inherit;
+}
+
+/* --------------------------------------------------
+   Tablet
+-------------------------------------------------- */
+
+@media (max-width: 1024px) {
+  .about-page {
+    padding-inline: 24px;
+  }
+
+  .about-story-section {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    gap: 20px;
+  }
+
+  .about-team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .about-team-item .profile-card {
+    max-width: 340px;
+  }
+}
+
+/* --------------------------------------------------
+   Mobile
+-------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .about-page {
+    padding: 65px 18px 75px;
+  }
+
+  .about-story-section {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .about-eyebrow {
+    margin-bottom: 13px;
+    font-size: 10px;
+  }
+
+  .about-heading {
+    font-size: clamp(27px, 7vw, 34px);
+    letter-spacing: -0.6px;
+  }
+
+  .about-story-card {
+    min-height: auto;
+    padding: 23px 19px;
+    border-radius: 17px;
+  }
+
+  .about-story-card p {
+    font-size: 14px;
+    line-height: 1.85;
+  }
+
+  .about-timeline {
+    padding: 10px 5px 0;
+  }
+
+  .about-timeline-track {
+    min-height: auto;
+    gap: 25px;
+  }
+
+  .about-timeline-item {
+    gap: 20px;
+  }
+
+  .about-timeline-content p {
+    font-size: 13px;
+  }
+
+  .about-team-section {
+    margin-top: 75px;
+  }
+
+  .about-team-section .about-section-heading {
+    margin-bottom: 24px;
+  }
+
+  .about-section-description {
+    font-size: 13px;
+  }
+
+  .about-team-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .about-team-item .profile-card {
+    max-width: 340px;
+  }
+}
+
+/* --------------------------------------------------
+   Small Mobile
+-------------------------------------------------- */
+
+@media (max-width: 380px) {
+  .about-page {
+    padding-inline: 14px;
+  }
+
+  .about-heading {
+    font-size: 27px;
+  }
+
+  .about-team-grid {
+    gap: 18px;
+  }
+}
+
+/* --------------------------------------------------
+   Reduced Motion
+-------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page *,
+  .about-page *::before,
+  .about-page *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --------------------------------------------------
+   Matrix Background
+-------------------------------------------------- */
+
+.starfield-bg {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at bottom, #321b35 0%, #090a0f 100%);
+}
+
+.starfield-bg::before,
+.starfield-bg::after {
+  content: "";
+  position: absolute;
+  inset: -2000px 0 0 0;
+  pointer-events: none;
+  background-repeat: repeat;
+}
+
+/* نجوم صغيرة سريعة */
+.starfield-bg::before {
+  background-size: 260px 260px;
+  background-image:
+    radial-gradient(1px 1px at 40px 60px, #fff, transparent),
+    radial-gradient(
+      1px 1px at 130px 190px,
+      rgba(255, 255, 255, 0.8),
+      transparent
+    ),
+    radial-gradient(1px 1px at 220px 95px, #fff, transparent),
+    radial-gradient(
+      1px 1px at 90px 240px,
+      rgba(255, 255, 255, 0.75),
+      transparent
+    );
+  animation: starfieldScroll 50s linear infinite;
+}
+
+/* نجوم أكبر وأبطأ لعمق Parallax */
+.starfield-bg::after {
+  background-size: 420px 420px;
+  background-image:
+    radial-gradient(2.5px 2.5px at 80px 140px, #fff, transparent),
+    radial-gradient(
+      3px 3px at 290px 70px,
+      rgba(255, 255, 255, 0.9),
+      transparent
+    ),
+    radial-gradient(
+      2px 2px at 360px 310px,
+      rgba(255, 255, 255, 0.8),
+      transparent
+    );
+  animation: starfieldScroll 140s linear infinite;
+}
+
+@keyframes starfieldScroll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(2000px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starfield-bg::before,
+  .starfield-bg::after {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------
+   Join Us CTA - Story Section
+-------------------------------------------------- */
+
+.about-story-join {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+
+  margin-top: 24px;
+  padding: 16px 18px;
+
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 14px;
+
+  background: rgba(0, 229, 255, 0.035);
+}
+
+.about-story-join > span {
+  color: var(--about-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.about-join-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  padding: 10px 17px;
+
+  border: 1px solid rgba(0, 229, 255, 0.55);
+  border-radius: 9px;
+
+  background: rgba(0, 229, 255, 0.1);
+  color: var(--about-cyan);
+
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
+}
+
+.about-join-button:hover {
+  background: rgba(0, 229, 255, 0.16);
+  border-color: var(--about-cyan);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.about-join-button svg {
+  transition: transform 0.3s ease;
+}
+
+.about-join-button:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.about-page[dir="rtl"] .about-join-button svg {
+  transform: scaleX(-1);
+}
+
+.about-page[dir="rtl"] .about-join-button:hover svg {
+  transform: scaleX(-1) translate(2px, -2px);
+}
+
+@media (max-width: 640px) {
+  .about-story-join {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 15px;
+  }
+
+  .about-join-button {
+    width: 100%;
+  }
+}

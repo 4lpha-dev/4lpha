@@ -2,6 +2,7 @@
 
 import ContactInfoCard from "./ContactInfoCard";
 import ContactFormCard from "./ContactFormCard";
+import "./Contact.css";
 
 export default function ContactPage() {
   return (

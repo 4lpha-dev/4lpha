@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import AnimatedSection from "@/components/AnimationLibraries/AnimatedSection";
+// import AnimatedSection from "@/components/AnimationLibraries/AnimatedSection";
 import IntroAnimation from "@/components/AnimationLibraries/IntroAnimation";
-import Hero from "@/components/Home/Hero";
 import Nav from "@/components/Home/Nav";
+import Hero from "@/components/Home/Hero";
 import ServicesPage from "@/components/Services/ServicesPage";
+import PortfolioPage from "@/components/Portfolio/PortfolioPage";
+import AboutPage from "@/components/About/AboutPage";
 import ContactPage from "@/components/Contact/ContactPage";
 import Footer from "@/components/Footer/Footer";
 // import Highlight from "@/components/Highlight";
@@ -81,7 +83,7 @@ export default function Home() {
       {/* </AnimatedSection> */}
 
       {/* Portfolio section */}
-      <AnimatedSection
+      {/* <AnimatedSection
         id="portfolio"
         title="Portfolio"
         className="bg-emerald-950"
@@ -89,14 +91,20 @@ export default function Home() {
         <div className="min-h-screen flex items-center justify-center">
           <h2 className="text-5xl font-bold">Our Portfolio</h2>
         </div>
-      </AnimatedSection>
+      </AnimatedSection> */}
+      <section id="portfolio">
+        <PortfolioPage />
+      </section>
 
-      {/* About section */}
+      {/* About section
       <AnimatedSection id="about" title="About" className="bg-blue-950">
         <div className="min-h-screen flex items-center justify-center">
           <h2 className="text-5xl font-bold">About Us</h2>
         </div>
-      </AnimatedSection>
+      </AnimatedSection> */}
+      <section id="about">
+        <AboutPage />
+      </section>
 
       {/* Contact section */}
       {/* <AnimatedSection id="contact" title="Contact" className="bg-orange-950 ">

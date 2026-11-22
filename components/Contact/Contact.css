@@ -1,0 +1,171 @@
+/* =================================
+   4LPHA - Contact Page
+================================= */
+
+/* =================================
+   Contact Info Card - Social Icons
+================================= */
+
+.social-icon {
+  --social-color: #333;
+
+  isolation: isolate;
+  position: relative;
+  overflow: visible;
+
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.social-fill {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0;
+  border-radius: inherit;
+
+  background: var(--social-color);
+
+  transition: height 0.35s ease;
+
+  z-index: 0;
+  pointer-events: none;
+}
+
+.social-icon:hover .social-fill {
+  height: 100%;
+}
+
+.social-icon:hover {
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* =================================
+   Social Platform Colors
+================================= */
+
+.social-icon[data-social="github"] {
+  --social-color: #333;
+}
+
+.social-icon[data-social="linkedin"] {
+  --social-color: #0a66c2;
+}
+
+.social-icon[data-social="instagram"] {
+  --social-color: linear-gradient(45deg, #fcaf45, #e4405f, #833ab4);
+}
+
+.social-icon[data-social="facebook"] {
+  --social-color: #1877f2;
+}
+
+.social-icon[data-social="discord"] {
+  --social-color: #5865f2;
+}
+
+.social-icon[data-social="tiktok"] {
+  --social-color: #111;
+}
+
+.social-icon[data-social="youtube"] {
+  --social-color: #ff0000;
+}
+
+/* =================================
+   Social Tooltip
+================================= */
+
+.social-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translate(-50%, 5px);
+
+  padding: 5px 10px;
+  border-radius: 6px;
+
+  background: var(--social-color);
+  color: white;
+
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition: all 0.25s ease;
+  z-index: 20;
+}
+
+.social-icon:hover .social-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+/* =================================
+   Contact Info Card - Animated Border
+================================= */
+
+.contact-info-card {
+  isolation: isolate;
+  position: relative;
+}
+
+.contact-info-card::before {
+  content: "";
+
+  position: absolute;
+  width: 90px;
+  height: 150%;
+  top: -25%;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  background: linear-gradient(180deg, #00d5e8, #006b80, #00a6bd, #00e5ff);
+
+  opacity: 0;
+
+  animation: contact-card-rotation 6s linear infinite;
+  animation-play-state: paused;
+
+  transition: opacity 0.3s ease;
+  z-index: 0;
+}
+
+.contact-info-card:hover::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+.contact-info-card::after {
+  content: "";
+
+  position: absolute;
+  inset: 2px;
+
+  border-radius: 22px;
+  background: #0d1830;
+
+  z-index: 0;
+}
+
+/* =================================
+   Contact Card Rotation Animation
+================================= */
+
+@keyframes contact-card-rotation {
+  from {
+    transform: translateX(-50%) rotate(0deg);
+  }
+
+  to {
+    transform: translateX(-50%) rotate(360deg);
+  }
+}

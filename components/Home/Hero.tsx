@@ -7,6 +7,7 @@ import Highlight from "../AnimationLibraries/Highlight";
 import SocialDock from "@/components/AnimationLibraries/SocialDock";
 import { useLanguage } from "@/context/LanguageContext";
 import Link from "next/link";
+import "./Home.css";
 // Words displayed in the rotating headline.
 
 export default function Hero({ introActive, logoMoving }) {

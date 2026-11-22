@@ -1,0 +1,328 @@
+/* =================================
+   4LPHA - Home Page
+================================= */
+
+/* Hero Background */
+
+.herobg {
+  min-height: 100vh;
+  width: 100%;
+  background-image: url("/Images/bg2.jpg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+/* Mobile Background */
+
+@media (max-width: 768px) {
+  .herobg {
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-image: url("/Images/phoneImg.jpg");
+  }
+}
+
+/* =================================
+   Word Animation
+================================= */
+
+@keyframes wordIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* =================================
+   Hero Entrance Animations
+================================= */
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroFadeLeft {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.hero-fade-up,
+.hero-fade-left {
+  opacity: 0;
+}
+
+.hero-entrance .hero-fade-up {
+  animation: heroFadeUp 0.8s ease-out forwards;
+}
+
+.hero-entrance .hero-fade-left {
+  animation: heroFadeLeft 0.8s ease-out forwards;
+}
+
+.hero-entrance .hero-delay-1 {
+  animation-delay: 0.15s;
+}
+
+.hero-entrance .hero-delay-2 {
+  animation-delay: 0.3s;
+}
+
+.hero-entrance .hero-delay-3 {
+  animation-delay: 0.45s;
+}
+
+/* Initial position before the logo starts moving */
+
+.hero-pull-initial {
+  opacity: 0;
+  transform: translateY(70px);
+}
+
+/* CTA and Trust Line move upward as the logo travels */
+
+.hero-pull-up {
+  animation: logoPullUp 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Slight delay creates a connected motion */
+
+.hero-pull-up-delay {
+  animation-delay: 0.15s;
+}
+
+@keyframes logoPullUp {
+  from {
+    opacity: 0;
+    transform: translateY(70px);
+    filter: blur(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-fade-up,
+  .hero-fade-left {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* =================================
+   Start Project Button
+================================= */
+
+.startProjectButtom {
+  box-shadow: 0 0 31px 10px #073b46;
+}
+
+.startProjectButtom:hover {
+  box-shadow: 0 0 31px 20px rgba(0, 229, 255, 0.2);
+}
+
+/* =================================
+   Mobile Menu Animation
+================================= */
+
+@keyframes mobileMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mobile-menu-animation {
+  animation: mobileMenuIn 0.3s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu-animation {
+    animation: none;
+  }
+}
+
+/* =================================
+   4LPHA Animated Start Project Button
+================================= */
+
+.animated-button {
+  --button-color: #00e5ff;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+
+  padding: 14px 36px;
+  border: 2px solid transparent;
+  border-radius: 100px;
+
+  background-color: transparent;
+  color: var(--button-color);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  box-shadow: 0 0 0 2px var(--button-color);
+  cursor: pointer;
+  overflow: hidden;
+
+  transition:
+    color 0.6s cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 0.6s cubic-bezier(0.23, 1, 0.32, 1),
+    border-radius 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.animated-button svg {
+  position: absolute;
+  width: 20px;
+  fill: var(--button-color);
+  z-index: 9;
+
+  transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.animated-button .arr-1 {
+  right: 12px;
+}
+
+.animated-button .arr-2 {
+  left: -25%;
+}
+
+.animated-button .circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  width: 20px;
+  height: 20px;
+
+  background-color: var(--button-color);
+  border-radius: 50%;
+  opacity: 0;
+
+  transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.animated-button .text {
+  position: relative;
+  z-index: 1;
+
+  transform: translateX(-8px);
+
+  transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.animated-button:hover {
+  box-shadow: 0 0 0 12px transparent;
+  color: #02090d;
+  border-radius: 14px;
+}
+
+.animated-button:hover .arr-1 {
+  right: -25%;
+}
+
+.animated-button:hover .arr-2 {
+  left: 12px;
+}
+
+.animated-button:hover .text {
+  transform: translateX(8px);
+}
+
+.animated-button:hover svg {
+  fill: #02090d;
+}
+
+.animated-button:active {
+  transform: scale(0.96);
+}
+
+.animated-button:hover .circle {
+  width: 220px;
+  height: 220px;
+  opacity: 1;
+}
+
+@media (min-width: 640px) {
+  .animated-button {
+    padding: 12px 36px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated-button,
+  .animated-button svg,
+  .animated-button .circle,
+  .animated-button .text {
+    transition: none;
+  }
+}
+
+/* =================================
+   Hero Content Shadow
+================================= */
+
+.hero-content-shadow {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-content-shadow::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -45px -60px;
+  pointer-events: none;
+
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.48) 40%,
+    rgba(0, 0, 0, 0.2) 70%,
+    transparent 100%
+  );
+
+  filter: blur(22px);
+}
