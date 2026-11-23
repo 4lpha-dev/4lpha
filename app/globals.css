@@ -89,10 +89,10 @@
   overflow-x: hidden;
 } */
 
-html,
+/* html,
 body {
   overflow-x: hidden;
-}
+} */
 
 /* =================================
    Smooth Scrolling
@@ -1016,7 +1016,7 @@ body {
 
 /* Contact Info Card - Animated Border */
 #contact {
-  height: 100% !important;
+  /* height: 100% !important; */
 }
 
 
