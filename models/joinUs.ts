@@ -40,8 +40,23 @@ const joinUsSchema = new mongoose.Schema(
     expectedSalary: { type: Number, required: true },
     graduationYear: { type: Number, required: true },
     startImmediately: { type: Boolean, required: true },
+    cv: {
+      publicId: { type: String, required: true },
+      format: { type: String, enum: ["pdf", "doc", "docx"], required: true },
+      size: { type: Number, required: true },
+      resourceType: { type: String, enum: ["raw"], required: true },
+      deliveryType: { type: String, enum: ["private"], required: true },
+    },
   },
   { timestamps: true, collection: "joinUs" },
+);
+
+joinUsSchema.index(
+  { "cv.publicId": 1 },
+  {
+    unique: true,
+    partialFilterExpression: { "cv.publicId": { $type: "string" } },
+  },
 );
 
 export type joinUsDocument = InferSchemaType<typeof joinUsSchema>;

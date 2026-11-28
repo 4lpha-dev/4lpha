@@ -131,6 +131,14 @@ export const joinUs = z
       .max(2100, "Enter a valid graduation year."),
 
     startImmediately: z.boolean({ error: "Start Immediately is required." }),
+    cv: z.object({
+      publicId: z
+        .string()
+        .regex(
+          /^(?:4lpha\/cvs\/)?[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(pdf|doc|docx)$/i,
+        ),
+      uploadTicket: z.string().regex(/^\d+\.[a-f0-9]{64}$/),
+    }),
   })
   .refine(
     (data) =>
