@@ -1,7 +1,8 @@
 "use client";
 
 import { memo, useEffect, useRef } from "react";
-import { Mail } from "lucide-react";
+import { FaWhatsapp, FaLinkedinIn } from "react-icons/fa";
+import { SiGmail } from "react-icons/si";
 
 import "./ProfileCard.css";
 import Image from "next/image";
@@ -57,9 +58,10 @@ const ProfileCard = ({
   handle = "4lpha.member",
   status = "4LPHA Team",
   statusColor = "#00E5FF",
-  contactText = "Contact",
+  whatsappUrl = "",
+  linkedinUrl = "",
+  email = "",
   showUserInfo = true,
-  onContactClick,
 
   radius = 16,
   holo = 0.8,
@@ -369,17 +371,44 @@ const ProfileCard = ({
               {status && <span className="profile-card__status">{status}</span>}
             </div>
 
-            {contactText && (
-              <button
-                type="button"
-                className="profile-card__contact"
-                onClick={onContactClick}
-                aria-label={`${contactText} ${name}`}
-              >
-                <Mail size={15} strokeWidth={1.8} />
-                <span>{contactText}</span>
-              </button>
-            )}
+            <div className="profile-card__socials">
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  className="profile-social-link social-link-whatsapp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`WhatsApp ${name}`}
+                  title="WhatsApp"
+                >
+                  <FaWhatsapp />
+                </a>
+              )}
+
+              {linkedinUrl && (
+                <a
+                  href={linkedinUrl}
+                  className="profile-social-link social-link-linkedin"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`LinkedIn ${name}`}
+                  title="LinkedIn"
+                >
+                  <FaLinkedinIn />
+                </a>
+              )}
+
+              {email && (
+                <a
+                  href={`mailto:${email}`}
+                  className="profile-social-link social-link-gmail"
+                  aria-label={`Gmail ${name}`}
+                  title="Gmail"
+                >
+                  <SiGmail />
+                </a>
+              )}
+            </div>
           </div>
         )}
 

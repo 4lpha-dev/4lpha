@@ -460,6 +460,65 @@
     min-height: 34px;
     font-size: 11px;
   }
+
+  @media (max-width: 640px) {
+    .profile-card__body {
+      gap: 6px;
+      padding: 6px;
+      border-radius: calc(var(--pc-radius) + 5px);
+    }
+
+    .profile-card__tile {
+      aspect-ratio: 3 / 4;
+    }
+
+    .profile-card__info {
+      left: 9px;
+      right: 9px;
+      bottom: 10px;
+    }
+
+    .profile-card__name {
+      font-size: clamp(12px, 3.5vw, 15px);
+    }
+
+    .profile-card__title {
+      margin-top: 3px;
+      font-size: 10px;
+    }
+
+    .profile-card__footer {
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 4px 3px 5px;
+    }
+
+    .profile-card__handle {
+      font-size: 10px;
+    }
+
+    .profile-card__status {
+      font-size: 9px;
+      gap: 4px;
+    }
+
+    .profile-card__status::before {
+      width: 5px;
+      height: 5px;
+    }
+
+    .profile-card__contact {
+      min-height: 29px;
+      padding: 0 7px;
+      gap: 4px;
+      font-size: 10px;
+    }
+
+    .profile-card__contact svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
 }
 
 /* Respect user motion preferences */

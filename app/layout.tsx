@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
+import LoadingScreen from "@/components/LoadingScreen/LoadingScreen";
+import ScrollProgress from "@/components/ScrollProgress/ScrollProgress";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,14 +26,19 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
 };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col ">
-        <LanguageProvider>{children}</LanguageProvider>
+      <body className="starfield-bg min-h-full flex flex-col">
+        <LanguageProvider>
+          <LoadingScreen />
+          <ScrollProgress />
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );

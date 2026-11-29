@@ -10,6 +10,7 @@ import PortfolioPage from "@/components/Portfolio/PortfolioPage";
 import AboutPage from "@/components/About/AboutPage";
 import ContactPage from "@/components/Contact/ContactPage";
 import Footer from "@/components/Footer/Footer";
+// import LoadingScreen from "@/components/LoadingScreen/LoadingScreen";
 // import Highlight from "@/components/Highlight";
 
 export default function Home() {
@@ -63,6 +64,10 @@ export default function Home() {
           <Hero introActive={introActive} logoMoving={logoMoving} />
         </section>
       </div>
+
+      {/* <section>
+        <LoadingScreen />
+      </section> */}
 
       {/* Intro animation */}
       {introActive && (

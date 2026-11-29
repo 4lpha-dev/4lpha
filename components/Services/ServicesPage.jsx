@@ -1,13 +1,11 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
 import { useLanguage } from "@/context/LanguageContext";
+import CardSwap, { Card } from "../AnimationLibraries/CardSwap";
 import ServiceCard from "./ServiceCard";
 import "./Services.css";
 
 export default function ServicesPage() {
-  const containerRef = useRef(null);
   const { language } = useLanguage();
   const isArabic = language === "ar";
 
@@ -19,6 +17,7 @@ export default function ServicesPage() {
       description: isArabic
         ? "نحوّل متطلباتك إلى برامج سريعة وموثوقة، بكود منظم وقابل للتطوير لينمو مع أعمالك."
         : "We turn your requirements into fast, reliable software, built clean and ready to grow with your business.",
+        image: "/Images/dev-img.jpeg",
       tags: isArabic
         ? [
             "تطبيقات الويب",
@@ -56,7 +55,6 @@ export default function ServicesPage() {
             "Tested, launch-ready delivery",
           ],
       cta: isArabic ? "ناقش معنا الخدمة" : "Discuss this service",
-      image: "/Images/dev-img.jpeg",
     },
     {
       number: "02",
@@ -98,7 +96,6 @@ export default function ServicesPage() {
             "A release you can trust, with a final QA sign-off",
           ],
       cta: isArabic ? "اكتشف الخدمة" : "Explore service",
-      image: "/Images/test-img.jpeg",
     },
     {
       number: "03",
@@ -136,38 +133,52 @@ export default function ServicesPage() {
             "Launch support, so your idea goes live",
           ],
       cta: isArabic ? "اكتشف الخدمة" : "Explore service",
-      image: "/Images/idea-img.jpeg",
     },
   ];
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
-  });
-
-  const progressScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
-
   return (
     <section
-      ref={containerRef}
+      id="services"
       dir={isArabic ? "rtl" : "ltr"}
-      className="services-page relative text-white"
+      className="services-page relative flex w-full items-center justify-center text-white"
     >
-      {/* Scroll Progress */}
-      <motion.div
-        style={{ scaleX: progressScale }}
-        className="fixed left-0 top-0 z-50 h-[5px] w-full origin-left bg-gradient-to-r from-[#006B80] via-[#00A6BD] to-[#00D5E8] shadow-[0_0_10px_rgba(0,229,255,0.25)]"
-      />
-
-      {/* Services */}
-      {services.map((service, index) => (
-        <ServiceCard
-          key={service.number}
-          service={service}
-          index={index}
-          isArabic={isArabic}
-        />
-      ))}
+      <div className="services-container">
+        <CardSwap
+          className="services-card-swap"
+          theme="4lpha"
+          responsive
+          width={1000}
+          height={600}
+          mobileHeight={650}
+          mobileWidth={650}
+          visibleCards={3}
+          cardDistance={80}
+          verticalDistance={90}
+          depth={90}
+          skewAmount={2}
+          delay={3000}
+          speed={1}
+          bounce={0.3}
+          parallax={0.25}
+          hoverSpread={0.1}
+          dim={0.42}
+          cardRadius={24}
+          autoplay
+          pauseOnHover
+          draggable
+          intro
+        >
+          {services.map((service, index) => (
+            <Card key={service.number} className="service-card">
+              <ServiceCard
+                service={service}
+                index={index}
+                isArabic={isArabic}
+              />
+            </Card>
+          ))}
+        </CardSwap>
+      </div>
     </section>
   );
 }

@@ -25,6 +25,8 @@ const FOUNDERS = [
     title: "Web Developer",
     handle: "founder.one",
     avatarUrl: "/Images/AvatarAfram.jpg",
+    whatsappUrl: "https://wa.me/201224787747",
+    linkedinUrl: "https://www.linkedin.com/in/afram-hanna/",
     email: "aframatic@gmail.com",
   },
   {
@@ -33,7 +35,9 @@ const FOUNDERS = [
     title: "Application Developer",
     handle: "founder.two",
     avatarUrl: "",
-    email: "",
+    whatsappUrl: "https://wa.me/201224787747",
+    linkedinUrl: "https://www.linkedin.com/in/afram-hanna/",
+    email: "aframatic@gmail.com",
   },
   {
     id: 3,
@@ -41,7 +45,9 @@ const FOUNDERS = [
     title: "Software Tester",
     handle: "founder.three",
     avatarUrl: "",
-    email: "",
+    whatsappUrl: "https://wa.me/201224787747",
+    linkedinUrl: "https://www.linkedin.com/in/afram-hanna/",
+    email: "aframatic@gmail.com",
   },
   {
     id: 4,
@@ -49,7 +55,9 @@ const FOUNDERS = [
     title: "UI/UX Design",
     handle: "founder.four",
     avatarUrl: "",
-    email: "",
+    whatsappUrl: "https://wa.me/201224787747",
+    linkedinUrl: "https://www.linkedin.com/in/afram-hanna/",
+    email: "aframatic@gmail.com",
   },
 ];
 
@@ -175,7 +183,7 @@ export default function AboutPage() {
       ========================================== */}
 
       <motion.section
-        className="about-section about-story-section"
+        className="about-section about-story-section "
         initial={{ opacity: 0, y: 35 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
@@ -188,8 +196,8 @@ export default function AboutPage() {
           <span>{currentContent.story.joinText}</span>
 
           <button
-            className="about-join-button"
-            onClick={() => router.push("/join")}
+            className="neon-button"
+            onClick={() => router.push("/join-us")}
           >
             {currentContent.story.joinButton}
             <ArrowUpRight size={16} />
@@ -238,8 +246,10 @@ export default function AboutPage() {
                 title={founder.title}
                 handle={founder.handle}
                 avatarUrl={founder.avatarUrl}
+                whatsappUrl={founder.whatsappUrl}
+                linkedinUrl={founder.linkedinUrl}
+                email={founder.email}
                 status={currentContent.team.status}
-                contactText={currentContent.team.contact}
                 radius={16}
                 holo={0.65}
                 glare={0.45}
@@ -248,7 +258,6 @@ export default function AboutPage() {
                 enableTilt
                 intro={false}
                 showUserInfo
-                onContactClick={() => router.push("/contact")}
               />
             </motion.div>
           ))}
