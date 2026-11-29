@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import Link from "next/link";
 import Image from "next/image";
+import Script from "next/script";
 
 import { motion } from "motion/react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -14,17 +15,129 @@ import {
   FileText,
   UploadCloud,
   CheckCircle2,
+  AlertCircle,
+  Loader2,
   Sparkles,
 } from "lucide-react";
+
+// =========================================================
+// Reusable pieces.
+// IMPORTANT: these live OUTSIDE the JoinUs component. When they were
+// defined inside it, React re-created them on every state change, which
+// remounted the inputs and wiped whatever the user had typed.
+// =========================================================
+
+const SectionHeading = ({ icon: Icon, title, number }) => (
+  <div className="mb-7 flex items-center gap-4">
+    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#00D5E8]/20 bg-[#00D5E8]/[0.07] text-[#00D5E8]">
+      <Icon size={20} strokeWidth={1.7} />
+    </div>
+
+    <div>
+      <span className="text-[10px] font-semibold tracking-[0.25em] text-[#00D5E8]/70">
+        {number}
+      </span>
+      <h2 className="mt-1 text-lg font-semibold text-white sm:text-xl">
+        {title}
+      </h2>
+    </div>
+  </div>
+);
+
+const InputField = ({
+  label,
+  hint,
+  type = "text",
+  required = false,
+  placeholder,
+  name,
+  ...rest // min, step, inputMode, dir, etc.
+}) => (
+  <div className="space-y-3">
+    <label
+      htmlFor={name}
+      className="block text-sm font-medium text-[#E5F1F4]"
+    >
+      {label}
+      {required && <span className="ms-1 text-[#00D5E8]">*</span>}
+    </label>
+
+    {hint && <p className="text-xs text-[#718891]">{hint}</p>}
+
+    <input
+      id={name}
+      type={type}
+      name={name}
+      required={required}
+      placeholder={placeholder || ""}
+      className="w-full rounded-xl border border-white/[0.09] bg-[#030D12] px-4 py-3.5 text-sm text-white outline-none transition-all placeholder:text-[#536A73] hover:border-white/20 focus:border-[#00D5E8]/60 focus:ring-2 focus:ring-[#00D5E8]/10"
+      {...rest}
+    />
+  </div>
+);
+
+// `value` is a language-independent key ("yes" / "no" / "other"),
+// `label` is the translated text shown to the user.
+const RadioOption = ({ value, label, checked, onChange, name, required }) => (
+  <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-white/[0.08] bg-[#030D12] px-4 py-3 transition-all hover:border-[#00D5E8]/30">
+    <input
+      type="radio"
+      name={name}
+      value={value}
+      checked={checked}
+      onChange={onChange}
+      required={required}
+      className="h-4 w-4 accent-[#00D5E8]"
+    />
+
+    <span className="text-sm text-[#C2D1D6]">{label}</span>
+  </label>
+);
+
+const MAX_CV_SIZE = 10 * 1024 * 1024; // 10 MB
+const TURNSTILE_ACTION = "join_us_cv_signature";
+
+function uploadToCloudinary(url, formData, onProgress) {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("POST", url);
+    request.upload.addEventListener("progress", (event) => {
+      if (event.lengthComputable) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    });
+    request.addEventListener("load", () => {
+      let response;
+      try {
+        response = JSON.parse(request.responseText);
+      } catch {
+        reject(new Error("Cloudinary returned an invalid response."));
+        return;
+      }
+
+      if (request.status < 200 || request.status >= 300) {
+        reject(new Error(response?.error?.message || "Cloudinary upload failed."));
+        return;
+      }
+
+      resolve(response);
+    });
+    request.addEventListener("error", () =>
+      reject(new Error("Cloudinary upload request failed.")),
+    );
+    request.addEventListener("abort", () =>
+      reject(new Error("Cloudinary upload was interrupted.")),
+    );
+    request.send(formData);
+  });
+}
 
 export default function JoinUs() {
   const { language } = useLanguage();
   const isArabic = language === "ar";
 
   // =========================================================
-  // TODO: EDIT PAGE CONTENT
-  // Change the title, description, account email and questions
-  // from this section without changing the page structure.
+  // PAGE CONTENT
   // =========================================================
 
   const content = {
@@ -44,16 +157,18 @@ export default function JoinUs() {
       nameHint: "First and Last Name",
       emailLabel: "Email Address",
       phone: "Phone Number",
+      phoneHint:
+        "Use the international format, e.g. +201012345678 (country code required).",
       positions: "Which position(s) are you interested in?",
       experience: "Years of Relevant Experience",
       experienceHint: "Enter your years of experience",
-      location: "Are you a Alexandria resident?",
+      location: "Are you an Alexandria resident?",
       yes: "Yes",
       no: "No",
       other: "Other",
       otherPlaceholder: "Please specify",
       salary: "Your Expected Salary",
-      salaryHint: "Enter your expected salary",
+      salaryHint: "Enter your expected salary (numbers only)",
       graduation: "Graduation Year",
       graduationHint: "e.g. 2026",
       immediate: "Can you start immediately?",
@@ -63,12 +178,25 @@ export default function JoinUs() {
       chooseFile: "Choose File",
       noFile: "No file selected",
       submit: "Submit Application",
-      submitting: "Preparing...",
+      submitting: "Submitting...",
       footer: "Build. Test. Innovate",
-      fileError: "File size must not exceed 10 MB.",
+      fileError: "Choose a PDF, DOC, or DOCX file no larger than 10 MB.",
+      cvUploadError: "Couldn't upload your CV. Please try again.",
+      signatureError: "Couldn't prepare a secure CV upload. Please try again.",
+      verificationError: "Complete the security check before submitting.",
+      verificationUnavailable:
+        "The security check is unavailable. Please try again later.",
+      uploading: "Uploading CV",
+      uploadFailed: "The CV upload failed. Please try again.",
       positionsError: "Please select at least one position.",
-      success:
-        "The page design is ready, but the submission system has not been connected yet.",
+      otherPositionError: "Please specify the other position.",
+      locationError: "Please tell us where you live.",
+      phoneError:
+        "Enter a valid international phone number, e.g. +201012345678.",
+      success: "Your application was submitted successfully. Thank you!",
+      genericError: "Something went wrong. Please try again.",
+      networkError:
+        "Couldn't reach the server. Check your connection and try again.",
     },
 
     ar: {
@@ -87,6 +215,8 @@ export default function JoinUs() {
       nameHint: "الاسم الأول واسم العائلة",
       emailLabel: "البريد الإلكتروني",
       phone: "رقم الهاتف",
+      phoneHint:
+        "استخدم الصيغة الدولية مثل +201012345678 (مع كود الدولة).",
       positions: "ما التخصص أو التخصصات التي ترغب في الانضمام إليها؟",
       experience: "سنوات الخبرة ذات الصلة",
       experienceHint: "أدخل عدد سنوات الخبرة",
@@ -96,7 +226,7 @@ export default function JoinUs() {
       other: "أخرى",
       otherPlaceholder: "يرجى التوضيح",
       salary: "الراتب المتوقع",
-      salaryHint: "أدخل الراتب المتوقع",
+      salaryHint: "أدخل الراتب المتوقع (أرقام فقط)",
       graduation: "سنة التخرج",
       graduationHint: "مثال: 2026",
       immediate: "هل يمكنك البدء فورًا؟",
@@ -106,49 +236,78 @@ export default function JoinUs() {
       chooseFile: "اختر ملفًا",
       noFile: "لم يتم اختيار ملف",
       submit: "إرسال طلب التقديم",
-      submitting: "جارٍ التجهيز...",
+      submitting: "جارٍ الإرسال...",
       footer: "Build. Test. Innovate",
-      fileError: "يجب ألا يتجاوز حجم الملف 10 ميجابايت.",
+      fileError:
+        "اختر ملف PDF أو DOC أو DOCX، على ألا يتجاوز حجمه 10 ميجابايت.",
+      cvUploadError: "تعذر رفع السيرة الذاتية. يرجى المحاولة مرة أخرى.",
+      signatureError: "تعذر تجهيز رفع آمن للسيرة الذاتية. يرجى المحاولة مرة أخرى.",
+      verificationError: "أكمل التحقق الأمني قبل إرسال الطلب.",
+      verificationUnavailable: "التحقق الأمني غير متاح حاليًا. يرجى المحاولة لاحقًا.",
+      uploading: "جارٍ رفع السيرة الذاتية",
+      uploadFailed: "فشل رفع السيرة الذاتية. يرجى المحاولة مرة أخرى.",
       positionsError: "يرجى اختيار تخصص واحد على الأقل.",
-      success: "تصميم النموذج جاهز، لكن نظام استقبال الطلبات لم يتم ربطه بعد.",
+      otherPositionError: "يرجى توضيح التخصص الآخر.",
+      locationError: "يرجى إخبارنا بمكان إقامتك.",
+      phoneError: "أدخل رقم هاتف دولي صحيح مثل +201012345678.",
+      success: "تم إرسال طلبك بنجاح. شكرًا لك!",
+      genericError: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+      networkError: "تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.",
     },
   };
 
   const t = isArabic ? content.ar : content.en;
 
   // =========================================================
-  // TODO: EDIT AVAILABLE POSITIONS
-  // Add, remove or rename positions from this array.
+  // AVAILABLE POSITIONS
+  // Must match the `positions` list in schemas/joinUs.schema.ts
   // =========================================================
 
   const positions = [
-    "UI/UX Designer",
-    "Graphic Designer",
-    "WordPress Developer",
-    "PHP Laravel Developer",
-    "Flutter Developer",
-    "Frontend Developer (React)",
-    "Account Manager",
-    "Customer Success / Support",
-    "Office Assistant / Secretary",
-    "Node.js Developer",
-    "Full Stack Developer",
-    "Tester / QA",
+    // "UI/UX Designer",
+    // "Graphic Designer",
+    // "WordPress Developer",
+    // "PHP Laravel Developer",
+    // "Flutter Developer",
+    // "Frontend Developer (React)",
+    // "Account Manager",
+    // "Customer Success / Support",
+    // "Office Assistant / Secretary",
+    // "Node.js Developer",
+    // "Full Stack Developer",
+    // "Tester / QA",
+    // "Other",
+    "UI/UX-Designer",
+    "Graphic-Designer",
+    "WordPress-Developer",
+    "PHP-Laravel-Developer",
+    "Flutter-Developer",
+    "Frontend-Developer-(React)",
+    "Account-Manager",
+    "Customer-Success/Support",
+    "Office-Assistant/Secretary",
+    "Node.js-Developer",
+    "Full-Stack-Developer",
+    "Tester/QA",
     "Other",
   ];
 
   const [selectedPositions, setSelectedPositions] = useState([]);
-  const [locationChoice, setLocationChoice] = useState("");
-  const [immediateChoice, setImmediateChoice] = useState("");
+  const [locationChoice, setLocationChoice] = useState(""); // "yes" | "no" | "other"
+  const [immediateChoice, setImmediateChoice] = useState(""); // "yes" | "no"
   const [otherPosition, setOtherPosition] = useState("");
   const [otherLocation, setOtherLocation] = useState("");
   const [cvFile, setCvFile] = useState(null);
 
-  // =========================================================
-  // TODO: CONNECT FORM SUBMISSION
-  // This is currently a front-end form only.
-  // Connect your backend or Google Forms entry IDs later.
-  // =========================================================
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [status, setStatus] = useState(null); // { type: "success" | "error", messages: string[] }
+  const submitInProgress = useRef(false);
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const turnstileContainer = useRef(null);
+  const turnstileWidgetId = useRef(null);
 
   const handlePositionChange = (position) => {
     setSelectedPositions((previous) =>
@@ -158,94 +317,249 @@ export default function JoinUs() {
     );
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const showError = (...messages) =>
+    setStatus({ type: "error", messages: messages.filter(Boolean) });
 
-    if (selectedPositions.length === 0) {
-      alert(t.positionsError);
+  const renderTurnstile = () => {
+    if (
+      !turnstileSiteKey ||
+      !turnstileContainer.current ||
+      turnstileWidgetId.current !== null ||
+      !window.turnstile
+    ) {
       return;
     }
 
-    if (cvFile && cvFile.size > 10 * 1024 * 1024) {
-      alert(t.fileError);
-      return;
-    }
-
-    // TODO: Send form data to your submission service.
-    alert(t.success);
+    turnstileWidgetId.current = window.turnstile.render(
+      turnstileContainer.current,
+      {
+        sitekey: turnstileSiteKey,
+        action: TURNSTILE_ACTION,
+        theme: "dark",
+        callback: (token) => setTurnstileToken(token),
+        "expired-callback": () => setTurnstileToken(""),
+        "error-callback": () => {
+          setTurnstileToken("");
+          showError(t.verificationUnavailable);
+        },
+      },
+    );
   };
 
-  // Reusable section heading
-  const SectionHeading = ({ icon: Icon, title, number }) => (
-    <div className="mb-7 flex items-center gap-4">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#00D5E8]/20 bg-[#00D5E8]/[0.07] text-[#00D5E8]">
-        <Icon size={20} strokeWidth={1.7} />
-      </div>
+  const resetTurnstile = () => {
+    if (turnstileWidgetId.current !== null) {
+      window.turnstile?.reset(turnstileWidgetId.current);
+    }
+    setTurnstileToken("");
+  };
 
-      <div>
-        <span className="text-[10px] font-semibold tracking-[0.25em] text-[#00D5E8]/70">
-          {number}
-        </span>
-        <h2 className="mt-1 text-lg font-semibold text-white sm:text-xl">
-          {title}
-        </h2>
-      </div>
-    </div>
-  );
+  const resetForm = (form) => {
+    form.reset();
+    setSelectedPositions([]);
+    setLocationChoice("");
+    setImmediateChoice("");
+    setOtherPosition("");
+    setOtherLocation("");
+    setCvFile(null);
+    setUploadProgress(null);
+  };
 
-  // Reusable input field
-  const InputField = ({
-    label,
-    hint,
-    type = "text",
-    required = false,
-    placeholder,
-    name,
-  }) => (
-    <div className="space-y-3">
-      <label className="block text-sm font-medium text-[#E5F1F4]">
-        {label}
-        {required && <span className="ms-1 text-[#00D5E8]">*</span>}
-      </label>
+  // =========================================================
+  // FORM SUBMISSION -> POST /api/join-us
+  // =========================================================
 
-      {hint && <p className="text-xs text-[#718891]">{hint}</p>}
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (submitInProgress.current) return;
 
-      <input
-        type={type}
-        name={name}
-        required={required}
-        placeholder={placeholder || ""}
-        className="w-full rounded-xl border border-white/[0.09] bg-[#030D12] px-4 py-3.5 text-sm text-white outline-none transition-all placeholder:text-[#536A73] hover:border-white/20 focus:border-[#00D5E8]/60 focus:ring-2 focus:ring-[#00D5E8]/10"
-      />
-    </div>
-  );
+    const form = e.currentTarget; // keep a reference, it's gone after `await`
+    setStatus(null);
 
-  // Reusable radio option
-  const RadioOption = ({ value, checked, onChange, name }) => (
-    <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-white/[0.08] bg-[#030D12] px-4 py-3 transition-all hover:border-[#00D5E8]/30">
-      <input
-        type="radio"
-        name={name}
-        value={value}
-        checked={checked}
-        onChange={onChange}
-        className="h-4 w-4 accent-[#00D5E8]"
-      />
+    // ---- client-side checks (the server validates again) ----
+    if (selectedPositions.length === 0) return showError(t.positionsError);
 
-      <span className="text-sm text-[#C2D1D6]">{value}</span>
-    </label>
-  );
+    if (selectedPositions.includes("Other") && otherPosition.trim().length < 2)
+      return showError(t.otherPositionError);
+
+    if (!locationChoice) return showError(t.locationError);
+    if (locationChoice === "other" && otherLocation.trim().length < 2)
+      return showError(t.locationError);
+
+    if (
+      !cvFile ||
+      cvFile.size === 0 ||
+      cvFile.size > MAX_CV_SIZE ||
+      !/\.(pdf|doc|docx)$/i.test(cvFile.name)
+    ) {
+      return showError(t.fileError);
+    }
+
+    const fd = new FormData(form);
+    if (!turnstileSiteKey) return showError(t.verificationUnavailable);
+    const verificationToken = turnstileToken;
+    if (!verificationToken) return showError(t.verificationError);
+
+    // Remove spaces, dashes and brackets so "+20 101 234 5678" is accepted
+    const phone = String(fd.get("phone") || "").replace(/[\s\-()]/g, "");
+    if (!/^\+[1-9]\d{1,14}$/.test(phone)) return showError(t.phoneError);
+
+    // The form asks "Are you an Alexandria resident?" but the API wants `city`
+    const city =
+      locationChoice === "yes"
+        ? "Alexandria"
+        : locationChoice === "other"
+          ? otherLocation.trim()
+          : "Outside Alexandria";
+
+    // Field names are mapped to what the API / Zod schema expects
+    const payload = {
+      name: String(fd.get("fullName") || "").trim(),
+      email: String(fd.get("email") || "").trim(),
+      phone,
+      positions: selectedPositions,
+      otherPosition: selectedPositions.includes("Other")
+        ? otherPosition.trim()
+        : undefined,
+      yearsOfExp: Number(fd.get("experience")),
+      city,
+      expectedSalary: Number(fd.get("salary")),
+      graduationYear: Number(fd.get("graduationYear")),
+      startImmediately: immediateChoice === "yes",
+    };
+
+    submitInProgress.current = true;
+    setIsSubmitting(true);
+    let submitPhase = "signature";
+
+    try {
+      const signatureResponse = await fetch(
+        "/api/join-us/cv-upload-signature",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fileName: cvFile.name,
+            fileSize: cvFile.size,
+            verificationToken,
+          }),
+        },
+      );
+      const signature = await signatureResponse.json().catch(() => ({}));
+
+      if (!signatureResponse.ok) {
+        const message = signature.message || t.signatureError;
+        return showError(
+          message.toLowerCase().includes("verification")
+            ? t.verificationError
+            : message,
+        );
+      }
+
+      const uploadForm = new FormData();
+      uploadForm.append("file", cvFile);
+      uploadForm.append("api_key", signature.apiKey);
+      uploadForm.append("timestamp", String(signature.timestamp));
+      uploadForm.append("signature", signature.signature);
+      uploadForm.append("folder", signature.folder);
+      uploadForm.append("public_id", signature.publicId);
+      uploadForm.append("overwrite", "false");
+      uploadForm.append("type", signature.type);
+      uploadForm.append("upload_preset", signature.uploadPreset);
+      uploadForm.append("context", signature.context);
+
+      setIsUploading(true);
+      submitPhase = "upload";
+      const uploadedCv = await uploadToCloudinary(
+        `https://api.cloudinary.com/v1_1/${signature.cloudName}/raw/upload`,
+        uploadForm,
+        setUploadProgress,
+      );
+      const expectedPublicIds = [
+        signature.publicId,
+        `${signature.folder}/${signature.publicId}`,
+      ];
+
+      if (
+        !expectedPublicIds.includes(uploadedCv.public_id) ||
+        uploadedCv.resource_type !== "raw" ||
+        uploadedCv.type !== "private"
+      ) {
+        console.error("Cloudinary returned unexpected Join Us CV metadata.");
+        return showError(t.uploadFailed);
+      }
+
+      setIsUploading(false);
+      submitPhase = "application";
+      const res = await fetch("/api/join-us", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...payload,
+          cv: {
+            publicId: uploadedCv.public_id,
+            uploadTicket: signature.uploadTicket,
+          },
+        }),
+      });
+
+      let data = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+
+      if (!res.ok || !data?.success) {
+        // Zod errors come back as { errors: { field: ["message", ...] } }
+        const fieldMessages = data?.errors
+          ? Object.values(data.errors).flat()
+          : [];
+
+        return showError(
+          ...(fieldMessages.length
+            ? fieldMessages
+            : [data?.message || t.genericError]),
+        );
+      }
+
+      setStatus({ type: "success", messages: [t.success] });
+      resetForm(form);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      console.error("Join Us submit failed:", error);
+      showError(
+        submitPhase === "upload"
+          ? t.uploadFailed
+          : submitPhase === "signature"
+            ? t.signatureError
+            : t.networkError,
+      );
+    } finally {
+      resetTurnstile();
+      setIsUploading(false);
+      setUploadProgress(null);
+      setIsSubmitting(false);
+      submitInProgress.current = false;
+    }
+  };
+
+  const locationOptions = [
+    { value: "yes", label: t.yes },
+    { value: "no", label: t.no },
+    { value: "other", label: t.other },
+  ];
+
+  const immediateOptions = [
+    { value: "yes", label: t.yes },
+    { value: "no", label: t.no },
+  ];
 
   return (
     <main
       dir={isArabic ? "rtl" : "ltr"}
       className="relative min-h-screen overflow-hidden bg-[#02090D] px-4 py-16 text-white sm:px-6 md:py-24"
     >
-      {/* =====================================================
-          BACKGROUND EFFECTS
-          TODO: Adjust glow colors and positions here.
-      ====================================================== */}
-
+      {/* BACKGROUND EFFECTS */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-52 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-[#00D5E8]/[0.07] blur-[150px]" />
 
@@ -253,19 +567,13 @@ export default function JoinUs() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-3xl">
-        {/* ===================================================
-            FORM HEADER
-            TODO: Change the title, email and description
-            from the content object above.
-        ==================================================== */}
-
+        {/* FORM HEADER */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
           className="mb-6 overflow-hidden rounded-2xl border border-white/[0.09] bg-[#071117]"
         >
-          {/* Top accent */}
           <div className="h-1.5 w-full bg-gradient-to-r from-[#006B80] via-[#00D5E8] to-[#006B80]" />
 
           <div className="p-6 sm:p-9">
@@ -275,7 +583,6 @@ export default function JoinUs() {
                   {t.title}
                 </h1>
 
-                {/* Logo */}
                 <Link
                   href="/"
                   aria-label="4LPHA Home"
@@ -326,11 +633,30 @@ export default function JoinUs() {
           </div>
         </motion.div>
 
-        {/* ===================================================
-            APPLICATION FORM
-            TODO: Add or remove fields inside their sections.
-        ==================================================== */}
+        {/* STATUS MESSAGE (success / error from the API) */}
+        {status && (
+          <div
+            role={status.type === "error" ? "alert" : "status"}
+            className={`mb-6 flex items-start gap-3 rounded-2xl border p-4 text-sm ${status.type === "success"
+                ? "border-[#00D5E8]/40 bg-[#00D5E8]/[0.08] text-[#BFF4FA]"
+                : "border-red-400/40 bg-red-500/[0.08] text-red-200"
+              }`}
+          >
+            {status.type === "success" ? (
+              <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
+            ) : (
+              <AlertCircle size={18} className="mt-0.5 shrink-0" />
+            )}
 
+            <div className="space-y-1">
+              {status.messages.map((message, index) => (
+                <p key={index}>{message}</p>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* APPLICATION FORM */}
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* PERSONAL INFORMATION */}
           <motion.section
@@ -350,6 +676,8 @@ export default function JoinUs() {
                 label={t.name}
                 hint={t.nameHint}
                 name="fullName"
+                minLength={2}
+                maxLength={100}
                 required
               />
 
@@ -357,10 +685,20 @@ export default function JoinUs() {
                 label={t.emailLabel}
                 name="email"
                 type="email"
+                maxLength={254}
                 required
               />
 
-              <InputField label={t.phone} name="phone" type="tel" required />
+              <InputField
+                label={t.phone}
+                hint={t.phoneHint}
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                placeholder="+201012345678"
+                dir="ltr"
+                required
+              />
             </div>
           </motion.section>
 
@@ -385,7 +723,6 @@ export default function JoinUs() {
                   <span className="ms-1 text-[#00D5E8]">*</span>
                 </label>
 
-                {/* TODO: Edit the positions array at the top */}
                 <div className="grid gap-3 sm:grid-cols-2">
                   {positions.map((position) => {
                     const checked = selectedPositions.includes(position);
@@ -393,11 +730,10 @@ export default function JoinUs() {
                     return (
                       <label
                         key={position}
-                        className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3.5 transition-all duration-300 ${
-                          checked
+                        className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3.5 transition-all duration-300 ${checked
                             ? "border-[#00D5E8]/50 bg-[#00D5E8]/[0.07]"
                             : "border-white/[0.08] bg-[#030D12] hover:border-white/20"
-                        }`}
+                          }`}
                       >
                         <input
                           type="checkbox"
@@ -420,6 +756,7 @@ export default function JoinUs() {
                     value={otherPosition}
                     onChange={(e) => setOtherPosition(e.target.value)}
                     placeholder={t.otherPlaceholder}
+                    maxLength={100}
                     className="w-full rounded-xl border border-[#00D5E8]/30 bg-[#030D12] px-4 py-3.5 text-sm text-white outline-none focus:border-[#00D5E8]"
                   />
                 )}
@@ -430,6 +767,9 @@ export default function JoinUs() {
                 hint={t.experienceHint}
                 name="experience"
                 type="number"
+                min={0}
+                max={60}
+                step={1}
                 required
               />
             </div>
@@ -453,35 +793,43 @@ export default function JoinUs() {
               <div className="space-y-4">
                 <label className="block text-sm font-medium text-[#E5F1F4]">
                   {t.location}
+                  <span className="ms-1 text-[#00D5E8]">*</span>
                 </label>
 
                 <div className="grid gap-3 sm:grid-cols-3">
-                  {[t.yes, t.no, t.other].map((option) => (
+                  {locationOptions.map((option) => (
                     <RadioOption
-                      key={option}
+                      key={option.value}
                       name="location"
-                      value={option}
-                      checked={locationChoice === option}
-                      onChange={() => setLocationChoice(option)}
+                      value={option.value}
+                      label={option.label}
+                      checked={locationChoice === option.value}
+                      onChange={() => setLocationChoice(option.value)}
+                      required
                     />
                   ))}
                 </div>
 
-                {locationChoice === t.other && (
+                {locationChoice === "other" && (
                   <input
                     value={otherLocation}
                     onChange={(e) => setOtherLocation(e.target.value)}
                     placeholder={t.otherPlaceholder}
+                    maxLength={50}
                     className="w-full rounded-xl border border-[#00D5E8]/30 bg-[#030D12] px-4 py-3.5 text-sm text-white outline-none focus:border-[#00D5E8]"
                   />
                 )}
               </div>
 
+              {/* Number input: the API expects a number, not text like "5,000 EGP" */}
               <InputField
                 label={t.salary}
                 hint={t.salaryHint}
                 name="salary"
-                type="text"
+                type="number"
+                min={0}
+                step="any"
+                required
               />
 
               <InputField
@@ -489,22 +837,29 @@ export default function JoinUs() {
                 hint={t.graduationHint}
                 name="graduationYear"
                 type="number"
+                min={1970}
+                max={2100}
+                step={1}
+                required
               />
 
               {/* IMMEDIATE AVAILABILITY */}
               <div className="space-y-4">
                 <label className="block text-sm font-medium text-[#E5F1F4]">
                   {t.immediate}
+                  <span className="ms-1 text-[#00D5E8]">*</span>
                 </label>
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {[t.yes, t.no].map((option) => (
+                  {immediateOptions.map((option) => (
                     <RadioOption
-                      key={option}
+                      key={option.value}
                       name="immediate"
-                      value={option}
-                      checked={immediateChoice === option}
-                      onChange={() => setImmediateChoice(option)}
+                      value={option.value}
+                      label={option.label}
+                      checked={immediateChoice === option.value}
+                      onChange={() => setImmediateChoice(option.value)}
+                      required
                     />
                   ))}
                 </div>
@@ -548,9 +903,27 @@ export default function JoinUs() {
 
                 <input
                   type="file"
+                  name="cv"
                   accept=".pdf,.doc,.docx"
                   required
-                  onChange={(e) => setCvFile(e.target.files?.[0] || null)}
+                  onChange={(e) => {
+                    const input = e.currentTarget;
+                    const file = input.files?.[0] || null;
+                    if (
+                      file &&
+                      (file.size === 0 ||
+                        file.size > MAX_CV_SIZE ||
+                        !/\.(pdf|doc|docx)$/i.test(file.name))
+                    ) {
+                      input.value = "";
+                      setCvFile(null);
+                      showError(t.fileError);
+                      return;
+                    }
+
+                    setStatus(null);
+                    setCvFile(file);
+                  }}
                   className="hidden"
                 />
               </label>
@@ -564,6 +937,30 @@ export default function JoinUs() {
             </div>
           </motion.section>
 
+          <div className="space-y-3">
+            {turnstileSiteKey ? (
+              <>
+                <Script
+                  src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+                  strategy="afterInteractive"
+                  onReady={renderTurnstile}
+                  onError={() => showError(t.verificationUnavailable)}
+                />
+                <div ref={turnstileContainer} />
+              </>
+            ) : (
+              <p className="text-sm text-amber-300">
+                {t.verificationUnavailable}
+              </p>
+            )}
+
+            {isUploading && uploadProgress !== null && (
+              <p className="text-sm text-[#00D5E8]" role="status">
+                {t.uploading}: {uploadProgress}%
+              </p>
+            )}
+          </div>
+
           {/* SUBMIT BUTTON */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -573,23 +970,24 @@ export default function JoinUs() {
           >
             <button
               type="submit"
-              className="group flex w-full items-center justify-center gap-3 rounded-xl bg-[#00D5E8] px-7 py-4 text-sm font-bold text-[#001116] shadow-[0_0_30px_rgba(0,213,232,0.12)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_40px_rgba(0,213,232,0.3)]"
+              disabled={isSubmitting || isUploading}
+              className="group flex w-full items-center justify-center gap-3 rounded-xl bg-[#00D5E8] px-7 py-4 text-sm font-bold text-[#001116] shadow-[0_0_30px_rgba(0,213,232,0.12)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_40px_rgba(0,213,232,0.3)] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
             >
-              {t.submit}
+              {isSubmitting ? t.submitting : t.submit}
 
-              <ArrowUpRight
-                size={19}
-                className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
-              />
+              {isSubmitting ? (
+                <Loader2 size={19} className="animate-spin" />
+              ) : (
+                <ArrowUpRight
+                  size={19}
+                  className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+                />
+              )}
             </button>
           </motion.div>
         </form>
 
-        {/* ===================================================
-            FOOTER
-            TODO: Edit footer text if needed.
-        ==================================================== */}
-
+        {/* FOOTER */}
         <div
           dir="ltr"
           className="mt-12 flex items-center justify-between gap-3"
@@ -598,9 +996,9 @@ export default function JoinUs() {
             {t.footer}
           </p>
 
-          <p className="text-[10px] text-[#43565E]">
+          {/* <p className="text-[10px] text-[#43565E]">
             © {new Date().getFullYear()} 4LPHA. All rights reserved.
-          </p>
+          </p> */}
         </div>
       </div>
     </main>

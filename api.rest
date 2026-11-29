@@ -1,0 +1,22 @@
+POST http://localhost:3000/api/project-requests
+Content-Type: 
+
+
+
+###
+POST http://localhost:3000/api/join-us
+Content-Type: application/json
+
+{
+  "name": "Aly Salem",
+  "email": "aly@example.com",
+  "phone": "+201012345678",
+  "positions": ["Full Stack Developer"],
+  "yearsOfExp": 2,
+  "city": "Alexandria",
+  "expectedSalary": 15000,
+  "graduationYear": 2028,
+  "startImmediately": true
+}
+###
+GET  http://localhost:3000/api/join-us

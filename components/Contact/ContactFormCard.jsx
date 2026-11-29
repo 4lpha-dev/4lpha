@@ -21,6 +21,9 @@ export default function ContactFormCard() {
 
   const [countryCode, setCountryCode] = useState("+20");
   const [status, setStatus] = useState("");
+  const [statusType, setStatusType] = useState("info");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const content = {
     badge: isArabic ? "ابدأ مشروعك" : "START A PROJECT",
@@ -49,71 +52,7 @@ export default function ContactFormCard() {
 
     countries: [
       { value: "+20", label: "🇪🇬 مصر (+20)" },
-      { value: "+966", label: "🇸🇦 السعودية (+966)" },
-      { value: "+971", label: "🇦🇪 الإمارات (+971)" },
-      { value: "+965", label: "🇰🇼 الكويت (+965)" },
-      { value: "+974", label: "🇶🇦 قطر (+974)" },
-      { value: "+973", label: "🇧🇭 البحرين (+973)" },
-      { value: "+968", label: "🇴🇲 عُمان (+968)" },
-      { value: "+962", label: "🇯🇴 الأردن (+962)" },
-      { value: "+961", label: "🇱🇧 لبنان (+961)" },
-      { value: "+963", label: "🇸🇾 سوريا (+963)" },
-      { value: "+964", label: "🇮🇶 العراق (+964)" },
-      { value: "+970", label: "🇵🇸 فلسطين (+970)" },
-      { value: "+967", label: "🇾🇪 اليمن (+967)" },
-      { value: "+218", label: "🇱🇾 ليبيا (+218)" },
-      { value: "+249", label: "🇸🇩 السودان (+249)" },
-      { value: "+216", label: "🇹🇳 تونس (+216)" },
-      { value: "+213", label: "🇩🇿 الجزائر (+213)" },
-      { value: "+212", label: "🇲🇦 المغرب (+212)" },
-      { value: "+222", label: "🇲🇷 موريتانيا (+222)" },
-      { value: "+252", label: "🇸🇴 الصومال (+252)" },
-      { value: "+253", label: "🇩🇯 جيبوتي (+253)" },
-      { value: "+269", label: "🇰🇲 جزر القمر (+269)" },
-      { value: "+90", label: "🇹🇷 تركيا (+90)" },
-      { value: "+1", label: "🇺🇸 الولايات المتحدة (+1)" },
-      { value: "+1", label: "🇨🇦 كندا (+1)" },
-      { value: "+44", label: "🇬🇧 المملكة المتحدة (+44)" },
-      { value: "+49", label: "🇩🇪 ألمانيا (+49)" },
-      { value: "+33", label: "🇫🇷 فرنسا (+33)" },
-      { value: "+39", label: "🇮🇹 إيطاليا (+39)" },
-      { value: "+34", label: "🇪🇸 إسبانيا (+34)" },
-      { value: "+31", label: "🇳🇱 هولندا (+31)" },
-      { value: "+32", label: "🇧🇪 بلجيكا (+32)" },
-      { value: "+41", label: "🇨🇭 سويسرا (+41)" },
-      { value: "+46", label: "🇸🇪 السويد (+46)" },
-      { value: "+47", label: "🇳🇴 النرويج (+47)" },
-      { value: "+45", label: "🇩🇰 الدنمارك (+45)" },
-      { value: "+43", label: "🇦🇹 النمسا (+43)" },
-      { value: "+351", label: "🇵🇹 البرتغال (+351)" },
-      { value: "+30", label: "🇬🇷 اليونان (+30)" },
-      { value: "+48", label: "🇵🇱 بولندا (+48)" },
-      { value: "+7", label: "🇷🇺 روسيا (+7)" },
-      { value: "+380", label: "🇺🇦 أوكرانيا (+380)" },
-      { value: "+86", label: "🇨🇳 الصين (+86)" },
-      { value: "+81", label: "🇯🇵 اليابان (+81)" },
-      { value: "+82", label: "🇰🇷 كوريا الجنوبية (+82)" },
-      { value: "+91", label: "🇮🇳 الهند (+91)" },
-      { value: "+92", label: "🇵🇰 باكستان (+92)" },
-      { value: "+880", label: "🇧🇩 بنغلاديش (+880)" },
-      { value: "+62", label: "🇮🇩 إندونيسيا (+62)" },
-      { value: "+60", label: "🇲🇾 ماليزيا (+60)" },
-      { value: "+63", label: "🇵🇭 الفلبين (+63)" },
-      { value: "+65", label: "🇸🇬 سنغافورة (+65)" },
-      { value: "+66", label: "🇹🇭 تايلاند (+66)" },
-      { value: "+84", label: "🇻🇳 فيتنام (+84)" },
-      { value: "+61", label: "🇦🇺 أستراليا (+61)" },
-      { value: "+64", label: "🇳🇿 نيوزيلندا (+64)" },
-      { value: "+27", label: "🇿🇦 جنوب أفريقيا (+27)" },
-      { value: "+234", label: "🇳🇬 نيجيريا (+234)" },
-      { value: "+254", label: "🇰🇪 كينيا (+254)" },
-      { value: "+251", label: "🇪🇹 إثيوبيا (+251)" },
-      { value: "+233", label: "🇬🇭 غانا (+233)" },
-      { value: "+55", label: "🇧🇷 البرازيل (+55)" },
-      { value: "+52", label: "🇲🇽 المكسيك (+52)" },
-      { value: "+54", label: "🇦🇷 الأرجنتين (+54)" },
-      { value: "+56", label: "🇨🇱 تشيلي (+56)" },
-      { value: "+57", label: "🇨🇴 كولومبيا (+57)" },
+      
     ],
 
     services: [
@@ -207,10 +146,26 @@ export default function ContactFormCard() {
     ],
 
     submit: isArabic ? "إرسال الرسالة" : "Send Your Message",
+    submitting: isArabic ? "جارٍ الإرسال..." : "Sending...",
 
     note: isArabic
-      ? "سيتم تفعيل إرسال الرسائل بعد ربط النموذج بخدمة استقبال."
-      : "Message delivery will be enabled once the form is connected to a submission service.",
+      ? "سنستخدم بياناتك للرد على طلب مشروعك فقط."
+      : "Your details will only be used to respond to your project request.",
+    success: isArabic
+      ? "تم استلام طلب مشروعك بنجاح."
+      : "Your project request has been received successfully.",
+    validation: isArabic
+      ? "يرجى مراجعة الحقول المحددة."
+      : "Please review the highlighted fields.",
+    rateLimit: isArabic
+      ? "تم إرسال عدد كبير جدًا من الطلبات. يرجى المحاولة مرة أخرى لاحقًا."
+      : "Too many requests. Please try again later.",
+    serverError: isArabic
+      ? "تعذر إرسال الطلب حاليًا. يرجى المحاولة مرة أخرى لاحقًا."
+      : "We could not process your request. Please try again later.",
+    networkError: isArabic
+      ? "تعذر الاتصال بالخادم. تحقق من الإنترنت ولم تُفقد بياناتك."
+      : "Could not connect to the server. Check your connection; your form data is still here.",
   };
 
   const handleChange = (e) => {
@@ -221,33 +176,145 @@ export default function ContactFormCard() {
       [name]: value,
     }));
 
+    setFieldErrors((prev) => {
+      if (!prev[name]) return prev;
+      const next = { ...prev };
+      delete next[name];
+      return next;
+    });
     setStatus("");
   };
 
-  const handleSubmit = (e) => {
+  const validateForm = (payload) => {
+    const errors = {};
+
+    if (payload.name.trim().length < 2) {
+      errors.name = isArabic
+        ? ["يجب أن يحتوي الاسم على حرفين على الأقل."]
+        : ["Name must contain at least 2 characters."];
+    }
+
+    if (payload.email.trim().length > 254 ||
+     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email.trim())) {
+      errors.email = isArabic
+        ? ["يرجى إدخال بريد إلكتروني صالح."]
+        : ["Invalid email address."];
+    }
+
+    if (!/^\+[1-9]\d{1,14}$/.test(payload.phone)) {
+      errors.phone = isArabic
+        ? ["يرجى إدخال رقم هاتف دولي صالح."]
+        : ["Enter a valid international phone number."];
+    }
+
+    if (!payload.service) {
+      errors.service = isArabic
+        ? ["يرجى اختيار الخدمة."]
+        : ["Service is required."];
+    }
+
+    if (!payload.projectType) {
+      errors.projectType = isArabic
+        ? ["يرجى اختيار نوع المشروع."]
+        : ["Project type is required."];
+    }
+
+    if (payload.message.trim().length < 20 || payload.message.trim().length > 5000) {
+      errors.message = isArabic
+        ? ["يجب أن يحتوي وصف المشروع على 20 إلى 5000 حرف."]
+        : ["Message must contain between 20 and 5000 characters."];
+    }
+
+    return errors;
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
-    // Full phone number ready for future backend integration.
-    const fullPhone = `${countryCode}${formData.phone}`;
+    const normalizedPhone = `${countryCode}${formData.phone.replace(/[^\d]/g, "")}`;
+    const payload = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      phone: normalizedPhone,
+      service: formData.service,
+      projectType: formData.projectType,
+      message: formData.message.trim(),
+    };
 
-    console.log({
-      ...formData,
-      phone: fullPhone,
-    });
+    const errors = validateForm(payload);
+    setFieldErrors(errors);
 
-    // Form UI is ready. Backend integration will be added later.
-    setStatus(
-      isArabic
-        ? "النموذج جاهز، وسيتم تفعيل الإرسال بعد ربط خدمة استقبال الرسائل."
-        : "The form is ready. Message delivery will be enabled after connecting a submission service.",
-    );
+    if (Object.keys(errors).length > 0) {
+      setStatusType("error");
+      setStatus(content.validation);
+      return;
+    }
+
+    setIsSubmitting(true);
+    setStatus("");
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+
+    try {
+      const response = await fetch("/api/project-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error("Invalid JSON response");
+      }
+
+      if (response.status === 201 && result?.success) {
+        setFieldErrors({});
+        setStatusType("success");
+        setStatus(content.success);
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          service: "",
+          projectType: "",
+          message: "",
+        });
+        setCountryCode("+20");
+      } else if (response.status === 400 && result?.errors) {
+        setFieldErrors(result.errors);
+        setStatusType("error");
+        setStatus(content.validation);
+      } else if (response.status === 429) {
+        setStatusType("error");
+        setStatus(content.rateLimit);
+      } else if (response.status >= 500) {
+        setStatusType("error");
+        setStatus(content.serverError);
+      } else {
+        throw new Error("Unexpected API response");
+      }
+    } catch (error) {
+      setStatusType("error");
+      setStatus(error?.name === "AbortError" ? content.serverError : content.networkError);
+    } finally {
+      window.clearTimeout(timeoutId);
+      setIsSubmitting(false); 
+    }
   };
 
   const inputClass =
     "w-full rounded-xl border border-[#23445C]/80 bg-[#091A2B]/80 px-4 py-3 text-sm text-white outline-none transition-all duration-300 placeholder:text-slate-600 focus:border-[#00A6BD] focus:bg-[#102238] focus:shadow-[0_0_15px_rgba(0,213,232,0.07)]";
 
-  const selectClass = (value) =>
-    `${inputClass} appearance-none ${value ? "text-white" : "text-slate-500"}`;
+  const fieldClass = (fieldName) =>
+    `${inputClass} ${fieldErrors[fieldName] ? "border-red-400 focus:border-red-400" : ""}`;
+
+  const selectClass = (value, fieldName) =>
+    `${fieldClass(fieldName)} appearance-none ${value ? "text-white" : "text-slate-500"}`;
 
   return (
     <motion.div
@@ -308,8 +375,11 @@ export default function ContactFormCard() {
                 placeholder={content.namePlaceholder}
                 required
                 autoComplete="name"
-                className={inputClass}
+                className={fieldClass("name")}
               />
+              {fieldErrors.name && (
+                <p className="mt-2 text-xs text-red-300">{fieldErrors.name[0]}</p>
+              )}
             </div>
 
             <div>
@@ -326,9 +396,12 @@ export default function ContactFormCard() {
                 placeholder={content.emailPlaceholder}
                 required
                 autoComplete="email"
-                className={inputClass}
+                className={fieldClass("email")}
                 dir="ltr"
               />
+              {fieldErrors.email && (
+                <p className="mt-2 text-xs text-red-300">{fieldErrors.email[0]}</p>
+              )}
             </div>
           </div>
 
@@ -374,10 +447,13 @@ export default function ContactFormCard() {
                 onChange={handleChange}
                 placeholder={content.phonePlaceholder}
                 autoComplete="tel-national"
-                className={`${inputClass} min-w-0 flex-1`}
+                className={`${fieldClass("phone")} min-w-0 flex-1`}
                 dir="ltr"
               />
             </div>
+            {fieldErrors.phone && (
+              <p className="mt-2 text-xs text-red-300">{fieldErrors.phone[0]}</p>
+            )}
           </div>
 
           {/* Service - Full Width. */}
@@ -392,7 +468,7 @@ export default function ContactFormCard() {
               value={formData.service}
               onChange={handleChange}
               required
-              className={selectClass(formData.service)}
+              className={selectClass(formData.service, "service")}
             >
               <option value="" disabled className="bg-[#0D1830]">
                 {content.servicePlaceholder}
@@ -408,6 +484,9 @@ export default function ContactFormCard() {
                 </option>
               ))}
             </select>
+            {fieldErrors.service && (
+              <p className="mt-2 text-xs text-red-300">{fieldErrors.service[0]}</p>
+            )}
           </div>
 
           {/* Project Type. */}
@@ -421,7 +500,7 @@ export default function ContactFormCard() {
               name="projectType"
               value={formData.projectType}
               onChange={handleChange}
-              className={selectClass(formData.projectType)}
+              className={selectClass(formData.projectType, "projectType")}
             >
               <option value="" disabled className="bg-[#0D1830]">
                 {content.projectTypePlaceholder}
@@ -437,6 +516,9 @@ export default function ContactFormCard() {
                 </option>
               ))}
             </select>
+            {fieldErrors.projectType && (
+              <p className="mt-2 text-xs text-red-300">{fieldErrors.projectType[0]}</p>
+            )}
           </div>
 
           {/* Project description. */}
@@ -453,8 +535,11 @@ export default function ContactFormCard() {
               placeholder={content.messagePlaceholder}
               required
               rows={4}
-              className={`${inputClass} min-h-[120px] resize-y leading-relaxed`}
+              className={`${fieldClass("message")} min-h-30 resize-y leading-relaxed`}
             />
+            {fieldErrors.message && (
+              <p className="mt-2 text-xs text-red-300">{fieldErrors.message[0]}</p>
+            )}
           </div>
 
           {/* Submission status. */}
@@ -462,7 +547,13 @@ export default function ContactFormCard() {
             <p
               role="status"
               aria-live="polite"
-              className="rounded-xl border border-[#00A6BD]/30 bg-[#00A6BD]/10 p-3 text-xs leading-relaxed text-[#00D5E8]"
+              className={`rounded-xl border p-3 text-xs leading-relaxed ${
+                statusType === "success"
+                  ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300"
+                  : statusType === "error"
+                    ? "border-red-400/30 bg-red-400/10 text-red-300"
+                    : "border-[#00A6BD]/30 bg-[#00A6BD]/10 text-[#00D5E8]"
+              }`}
             >
               {status}
             </p>
@@ -471,11 +562,12 @@ export default function ContactFormCard() {
           {/* Submit button. */}
           <motion.button
             type="submit"
-            whileHover={{ scale: 1.015 }}
-            whileTap={{ scale: 0.98 }}
-            className="group flex w-full items-center justify-center gap-3 rounded-xl bg-[#00D5E8] px-6 py-4 text-sm font-bold text-[#02090D] transition-all duration-300 hover:bg-[#00A6BD] hover:shadow-[0_0_25px_rgba(0,213,232,0.18)]"
+            whileHover={isSubmitting ? undefined : { scale: 1.015 }}
+            whileTap={isSubmitting ? undefined : { scale: 0.98 }}
+            disabled={isSubmitting}
+            className="group flex w-full items-center justify-center gap-3 rounded-xl bg-[#00D5E8] px-6 py-4 text-sm font-bold text-[#02090D] transition-all duration-300 hover:bg-[#00A6BD] hover:shadow-[0_0_25px_rgba(0,213,232,0.18)] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {content.submit}
+            {isSubmitting ? content.submitting : content.submit}
 
             <Send
               size={17}

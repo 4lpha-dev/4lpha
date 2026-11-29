@@ -117,7 +117,7 @@ export default function Home() {
           <h2 className="text-5xl font-bold">Contact Us</h2>
         </div>
       </AnimatedSection> */}
-      <section id="contact">
+      <section id="contact" className="h-full">
         <ContactPage />
       </section>
 
